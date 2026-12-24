@@ -1,70 +1,30 @@
-# Getting Started with Create React App
+# Basic RAG in JavaScript
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A small Retrieval-Augmented Generation app with no npm dependencies. It needs Node 20.12 or newer and runs offline.
 
-## Available Scripts
+## Run
 
-In the project directory, you can run:
+1. Copy `.env.example` to `.env`
+2. Run `npm start -- "How many annual leaves can I carry forward?"`
 
-### `npm start`
+Run `npm start` without a question for interactive mode.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Pipeline
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Step | File | What it does |
+| --- | --- | --- |
+| Load | `src/index.js` | Reads the dummy documents from the `RAG_DATA` env variable |
+| Chunk | `src/chunker.js` | Splits documents into overlapping word windows, packed by sentence |
+| Retrieve | `src/retriever.js` | Vector search + BM25 keyword search, merged with Reciprocal Rank Fusion |
+| Rerank | `src/reranker.js` | Rescores the candidates against the question and keeps the best few |
+| Generate | `src/generator.js` | Answers from the kept chunks, with sources |
 
-### `npm test`
+## Offline mode and its limits
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Embeddings are hashed word and character n-grams. They catch similar spellings, not meaning. For real semantic search, replace `embed()` with an embedding model.
+- The reranker is a hand-written score. In production, use a cross-encoder model.
+- Without `LLM_API_KEY`, the answer is the best matching sentence from the context. To get a written answer, set `LLM_API_KEY` and `LLM_MODEL`.
 
-### `npm run build`
+## Your own data
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Change `RAG_DATA` in `.env`. Start each document with `# Title` and avoid double quotes inside the text.
